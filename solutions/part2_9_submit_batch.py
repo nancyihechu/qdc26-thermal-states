@@ -59,7 +59,8 @@ def build_QPU_programs(JOB_FILE, Lx, Ly, NS, BETAS, RESETS, BASE_SEED, N_RANDOMI
     executions = sum(sum(int(np.prod(it.shape)) for it in p.items) * p.shots for *_, p in todo)
     print(f"[{PART}] {len(todo)} jobs, {executions:,} executions, "
           f"quick-formula estimate {len(todo) * 2 + 0.00035 * executions:.0f} s QPU")
-    return dict(todo=todo, job_ids=job_ids, JOB_FILE=JOB_FILE, PART=PART, noise=noise)
+    return dict(todo=todo, job_ids=job_ids, JOB_FILE=JOB_FILE, PART=PART, noise=noise,
+                layout=list(hardware_layouts(Lx, Ly)))
 
 
 def submit_programs_in_batch(batch, experiments, LOG_FILE="../evidence/job_log.csv"):
@@ -80,7 +81,7 @@ def submit_programs_in_batch(batch, experiments, LOG_FILE="../evidence/job_log.c
                                         nreset, backend.name, jid, "",
                                         sum(int(np.prod(it.shape)) for it in program.items) * program.shots,
                                         f"batch={batch.session_id}; random_{randomization}; seed={seed}; "
-                                        f"noise={exp['noise']}; layout={hardware_layouts(Lx, Ly)[:3]}..."])
+                                        f"noise={exp['noise']}; layout={exp['layout'][:3]}..."])
             with exp["JOB_FILE"].open("w") as f:
                 yaml.safe_dump(exp["job_ids"], f, sort_keys=False)
             print(f"  [{n}/{total}] {exp['PART']} {key} random_{randomization}: {jid}")
