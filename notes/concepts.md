@@ -101,9 +101,13 @@ the grader only (2.6: 5/5, 2.7: 11.5/11.5).
   O_S (x) X_E becomes -O_S (x) X_E. That is the "-" jump operator.
 - Putting the minus sign on the bath instead of the magnet gives the same result, because the minus
   sign belongs to the whole product. Doing it on the bath keeps one recipe for X, Y and Z alike.
-- Mathematically X_E rzz(theta) X_E = rzz(-theta). The notebook uses X gates rather than a negative
-  angle; as far as I know IBM's fractional rzz only accepts angles between 0 and pi/2,
-  so keeping theta = +0.505 is hardware-safe. (Check backend.target before the panel.)
+- Mathematically X_E rzz(theta) X_E = rzz(-theta). Why not just use a negative angle?
+  CONFIRMED on ibm_boston (read-only, 2026-11-12): the fractional rzz is calibrated only for
+  0 <= theta <= pi/2. backend.target.supported_angle_bound('rzz', [angle]) is True for 0, 0.505 and pi/2,
+  False for -0.505, -1e-6 and pi/2 + 0.01; qiskit-ibm-runtime rejects jobs outside [0, pi/2].
+  Our theta = +0.505 is inside the range. For a *fixed* negative angle the IBM transpiler would fold it
+  itself: compile_to_isa(rzz(-0.505)) came back as X, rzz(+0.505), X - exactly our trick. It cannot do
+  this for an unbound parameter, so building the sign in by hand keeps every rzz valid by construction.
 
 ## 2.8 From circuit to hardware (compile, twirl, finalize)
 Pipeline: logical circuit -> compile_to_isa -> box_and_build -> finalize_templates -> QuantumProgram.
@@ -169,3 +173,41 @@ H_S = sum_<ij> Z_i Z_j + g_x sum_i X_i + g_z sum_i Z_i, so E/N_S needs <Z_i>, <Z
   E/N_S = (sum of the 17 bond values + 0.5 * sum <X_i> + 2.0 * sum <Z_i>) / 12.
   Sanity check: all spins up (Z = +1, X = 0) gives (17 + 24)/12 = 3.42. Every term is at its maximum
   (all bonds "unhappy", all spins against the field), so no Z bitstring can have higher energy.
+
+## 3.4 Zero-noise extrapolation (ZNE), in plain terms
+- We cannot switch the noise off, but we can turn it *up* on purpose. Each two-qubit gate is "folded"
+  with probability p (replaced by gate, gate-inverse, gate: same ideal action, three times the noise),
+  so the noise level becomes lambda = 1 + 2p. lambda = 1 is the circuit as it is.
+- Measure the energy at three or more lambdas (e.g. p = 0, 0.25, 0.5 -> lambda = 1, 1.5, 2), fit a
+  straight line E(lambda) = a + b*lambda, and read off the line at lambda = 0: the intercept a.
+  Like measuring how a ruler's reading drifts as you heat it, then extrapolating back to "no heat".
+- linear_zne: np.polyfit(lambda, E, 1) returns (slope, intercept); we return the intercept.
+- perform_zne: one fit per randomization (each row of energy_per_randomization), then the mean of
+  those intercepts is the estimate and their standard error (std / sqrt(N)) is the error bar.
+  Fitting each randomization separately keeps every fit on the *same* random circuit at all lambdas,
+  which is what makes the comparison fair.
+- Limits: a straight line is an assumption (curvature gives a bias); extrapolating also magnifies the
+  scatter, so ZNE error bars are larger than raw ones. ZNE removes hardware noise only, not the
+  algorithm's own fixed-point error (the gap to the exact Gibbs state stays).
+- Twirling matters here: ZNE works best when the noise is random (Pauli-like), which twirling ensures.
+
+## 4.1 The (3,3) kagome lattice, in plain terms
+- 36 System spins + 31 bath qubits = 67 qubits. Same pattern as (2,2), just three "rows of triangles".
+- Layout of the System sites (virtual numbers, figures/large-scale_virtual-layout.png):
+  four horizontal chains of six sites (0-5, 9-14, 18-23, 27-32), joined by "apex" sites
+  (6,7,8 / 15,16,17 / 24,25,26 / 33,34,35) that each close a triangle with the two sites above
+  and connect down to the next chain.
+- Bonds (kagome_edge_set): 4 chains x 5 bonds = 20, plus 39 diagonal bonds to and from the apexes = 59.
+  Bulk sites have 4 neighbours (two triangles share each corner); edge sites have 2 or 3.
+- How we know it is right: read off the figure (green lines; a green line passing through a bath qubit
+  is still a System bond), AND independently extracted from the provided evolve_ZZ: that circuit is only
+  CNOTs and Z-rotations, so tracking which input bits each qubit carries tells exactly which Z_i Z_j phases
+  it applies. Both give the same 59 bonds (tests/test_part3_4_4_1.py). The same method reproduces the known
+  (2,2) list exactly.
+- Bath pairing (SE_Coupling): now N_E = 31 < N_S = 36, so not every spin gets its own bath qubit.
+  26 bath qubits have one partner. Five sit between two spins and pick one at random each cycle
+  (np.random.choice): 43 -> 7 or 11, 47 -> 12 or 16, 50 -> 15 or 20, 54 -> 21 or 25, 56 -> 23 or 26.
+  So each cycle couples 31 of the 36 spins, and over many cycles every spin gets cooled.
+- Hardware: the same picture is placed on ibm_boston (figures/large-scale_hardware-layout.png).
+  Checked against the real coupling map: every evolve_ZZ gate and every System-bath pair lands on a
+  physical coupler, so no SWAPs are needed and the two-qubit depth should not grow with size.

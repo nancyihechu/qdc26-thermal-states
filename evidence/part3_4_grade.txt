@@ -1,0 +1,8 @@
+Part 3.4 grading, 2026-11-12, team Quantum_Tigers (no QPU; grader uses synthetic data)
+Tests: tests/test_part3_4_4_1.py ALL PASSED (24 checks); earlier suites ALL PASSED.
+
+grade_lab_thermal_states_ex3_4(linear_zne, perform_zne):
+Grading your answer. Please wait...
+
+Congratulations! 🎉 Your answer is correct.
+You scored 10.0 on this exercise.
