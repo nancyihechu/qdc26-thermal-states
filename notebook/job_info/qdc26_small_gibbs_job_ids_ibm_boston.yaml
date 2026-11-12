@@ -1,0 +1,145 @@
+beta_0.25_resets_0:
+  beta: 0.25
+  n_resets: 0
+  noise: &id001
+  - 0.0
+  n_init: 5
+  n_twirls: 10
+  layout_key:
+  - 2
+  - 2
+  job_ids:
+    random_0: dbr1t3nv5hds73dguei0
+    random_1: dbr1t3pabdes73fp4smg
+    random_2: dbr1t46jjaos73ai5qa0
+    random_3: dbr1t40k09pc73au4hdg
+    random_4: dbr1t4ejjaos73ai5qb0
+    random_5: dbr1t48k09pc73au4hf0
+    random_6: dbr1t4mjjaos73ai5qbg
+    random_7: dbr1t4habdes73fp4so0
+beta_0.25_resets_1:
+  beta: 0.25
+  n_resets: 1
+  noise: *id001
+  n_init: 5
+  n_twirls: 10
+  layout_key:
+  - 2
+  - 2
+  job_ids:
+    random_0: dbr1t4vv5hds73dguekg
+    random_1: dbr1t51abdes73fp4sog
+    random_2: dbr1t56jjaos73ai5qcg
+    random_3: dbr1t59abdes73fp4sp0
+    random_4: dbr1t5fv5hds73dguem0
+    random_5: dbr1t5nv5hds73dguemg
+    random_6: dbr1t5nv5hds73dgueng
+    random_7: dbr1t5ujjaos73ai5qf0
+beta_0.25_resets_3:
+  beta: 0.25
+  n_resets: 3
+  noise: *id001
+  n_init: 5
+  n_twirls: 10
+  layout_key:
+  - 2
+  - 2
+  job_ids:
+    random_0: dbr1t5ujjaos73ai5qfg
+    random_1: dbr1t67v5hds73dgueog
+    random_2: dbr1t6fv5hds73dguepg
+    random_3: dbr1t6habdes73fp4ss0
+    random_4: dbr1t6mjjaos73ai5qh0
+    random_5: dbr1t6pabdes73fp4st0
+    random_6: dbr1t77v5hds73dguerg
+    random_7: dbr1t79abdes73fp4su0
+beta_0.25_resets_7:
+  beta: 0.25
+  n_resets: 7
+  noise: *id001
+  n_init: 5
+  n_twirls: 10
+  layout_key:
+  - 2
+  - 2
+  job_ids:
+    random_0: dbr1t7fv5hds73dguesg
+    random_1: dbr1t7pabdes73fp4sv0
+    random_2: dbr1t7ujjaos73ai5qkg
+    random_3: dbr1t89abdes73fp4t00
+    random_4: dbr1t8habdes73fp4t20
+    random_5: dbr1t8ujjaos73ai5qmg
+    random_6: dbr1t91abdes73fp4t30
+    random_7: dbr1t9ejjaos73ai5qog
+beta_100.0_resets_0:
+  beta: 100.0
+  n_resets: 0
+  noise: *id001
+  n_init: 5
+  n_twirls: 10
+  layout_key:
+  - 2
+  - 2
+  job_ids:
+    random_0: dbr1t9habdes73fp4t50
+    random_1: dbr1t9nv5hds73dguf20
+    random_2: dbr1t9ok09pc73au4hq0
+    random_3: dbr1t9ujjaos73ai5qpg
+    random_4: dbr1ta1abdes73fp4t6g
+    random_5: dbr1ta7v5hds73dguf40
+    random_6: dbr1ta0k09pc73au4hrg
+    random_7: dbr1ta8k09pc73au4hs0
+beta_100.0_resets_1:
+  beta: 100.0
+  n_resets: 1
+  noise: *id001
+  n_init: 5
+  n_twirls: 10
+  layout_key:
+  - 2
+  - 2
+  job_ids:
+    random_0: dbr1taejjaos73ai5qrg
+    random_1: dbr1tahabdes73fp4t7g
+    random_2: dbr1taok09pc73au4hv0
+    random_3: dbr1taok09pc73au4hvg
+    random_4: dbr1tb6jjaos73ai5qtg
+    random_5: dbr1tbfv5hds73dguf50
+    random_6: dbr1tbejjaos73ai5qu0
+    random_7: dbr1tbnv5hds73dguf70
+beta_100.0_resets_3:
+  beta: 100.0
+  n_resets: 3
+  noise: *id001
+  n_init: 5
+  n_twirls: 10
+  layout_key:
+  - 2
+  - 2
+  job_ids:
+    random_0: dbr1tbmjjaos73ai5qv0
+    random_1: dbr1tbujjaos73ai5qvg
+    random_2: dbr1tc0k09pc73au4i30
+    random_3: dbr1tc6jjaos73ai5r10
+    random_4: dbr1tc9abdes73fp4tdg
+    random_5: dbr1tchabdes73fp4te0
+    random_6: dbr1tchabdes73fp4teg
+    random_7: dbr1tcok09pc73au4i40
+beta_100.0_resets_7:
+  beta: 100.0
+  n_resets: 7
+  noise: *id001
+  n_init: 5
+  n_twirls: 10
+  layout_key:
+  - 2
+  - 2
+  job_ids:
+    random_0: dbr1td1abdes73fp4tfg
+    random_1: dbr1tdfv5hds73dgufbg
+    random_2: dbr1tdok09pc73au4i60
+    random_3: dbr1te1abdes73fp4th0
+    random_4: dbr1teejjaos73ai5r60
+    random_5: dbr1tenv5hds73dgufdg
+    random_6: dbr1tevv5hds73dgufeg
+    random_7: dbr1tf0k09pc73au4i90
