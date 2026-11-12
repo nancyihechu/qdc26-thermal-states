@@ -10,3 +10,6 @@ qdc2026-venv/
 .venv/
 .DS_Store
 upstream/
+
+# Claude Code /export transcripts (kept in ../transcripts/, never committed)
+[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-[0-9][0-9][0-9][0-9][0-9][0-9]-*.txt
