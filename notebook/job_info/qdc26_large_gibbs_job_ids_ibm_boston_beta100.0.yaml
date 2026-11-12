@@ -1,0 +1,21 @@
+beta_100.0_resets_7:
+  beta: 100.0
+  n_resets: 7
+  noise:
+  - 0.0
+  - 0.25
+  - 0.5
+  n_init: 5
+  n_twirls: 10
+  layout_key:
+  - 3
+  - 3
+  job_ids:
+    random_0: dbr2uc8k09pc73au6h30
+    random_1: dbr2udhabdes73fp6ulg
+    random_2: dbr2uf0k09pc73au6h7g
+    random_3: dbr2ugfv5hds73dh0g6g
+    random_4: dbr2uhgk09pc73au6hdg
+    random_5: dbr2uipabdes73fp6v10
+    random_6: dbr2uk6jjaos73ai7sa0
+    random_7: dbr2ul1abdes73fp6v6g
