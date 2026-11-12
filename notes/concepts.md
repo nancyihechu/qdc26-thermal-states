@@ -23,6 +23,27 @@ energy gaps of the magnet without us knowing its spectrum. omega_max = max(4 g_x
 ## Part 1 parameters
 alpha = 1.75 (coupling strength), T = 0.75 (contact time per cycle), 3 Trotter steps,
 50 cycles, 100 random repeats. beta = 0.25 is a hot bath, beta = 100 stands in for zero temperature.
+
+What each one does, in one picture: attach a small "fridge" (bath qubits) to the magnet,
+let them swap energy for a short time, throw the fridge's heat away (reset), repeat.
+- alpha = 1.75: how hard the fridge is pressed against the magnet. Stronger = faster cooling,
+  but the method is only exact for weak coupling, so the final state is slightly off (fixed-point error).
+- t_tot = T = 0.75: contact time per cycle. Short = shallow circuit. Cost: a bath qubit tuned to
+  energy omega also accepts transitions off by about 1/T, so energy matching is blurry.
+- nTrot = 3: the contact time is cut into 3 slices to turn it into gates, dt = T/3 = 0.25.
+  Each slice is the symmetric split X/2, ZZ+Z, X/2.
+- nSteps = 50: number of cool-then-reset cycles (N_resets). Output has 51 rows: row 0 = start.
+  With N_E = 1 a single bath qubit reaches one of 12 spins per cycle, so 50 cycles is only
+  about 50 x 1/12 = 4 "visits per spin". That is why the second plot rescales x by N_E/N_S.
+- nSamples = 100: independent random repeats (random start, random omegas, random +-X/Y/Z couplings).
+  The algorithm is random; only the average means something. Error bar = std / sqrt(100).
+- omega_max = max(4 g_x, 4 g_z, 4) = 8: bath gaps are drawn uniformly from (0, 8]. A bath qubit
+  can only absorb a magnet transition whose energy is close to its gap, so the range must reach the
+  big local energy steps, but going far beyond wastes samples on gaps that match nothing.
+- seed is fixed per (beta, N_E) so results are reproducible. Results are divided by N_S = 12
+  to give energy per spin (E/N_S), which is what is graded.
+- Panel one-liner: alpha, T and N_Trot are deliberately aggressive to keep the hardware circuit
+  shallow; the price is that even a noiseless run lands near, not exactly on, the Gibbs state.
 - Colder bath -> lower final energy (where it settles).
 - More bath qubits -> fewer cycles needed (how fast it settles).
 - Shallow settings mean even a perfect simulation does not land exactly on the true Gibbs state

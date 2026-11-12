@@ -1,0 +1,20 @@
+Part 1.2 grading, 2026-11-12, team Quantum_Tigers (statevector only, no QPU)
+Params: alpha=1.75 t_tot=0.75 nTrot=3 nSteps=50 nSamples=100 omega_max=max(4gx,4gz,4)=8.0, seeds as in notebook
+
+join_team output:
+Trying to join "Quantum_Tigers", please wait...
+You have joined "Quantum_Tigers" 🎉
+Any answers you submit from now on will be associated with this team.
+
+grade_lab_thermal_states_ex1_2 output:
+Grading your answer. Please wait...
+Congratulations! 🎉 Your answer is correct.
+You scored 10.0 on this exercise.
+
+E/N_S summary (mean over 100 samples; +- = SEM at reset 50):
+(beta, NE)   start    final(50)          mean(last 10)
+(0.25, 1)    0.0933  -0.5661 +- 0.0356   -0.5779
+(0.25, 3)   -0.0567  -0.6794 +- 0.0223   -0.6376
+(100,  1)    0.0283  -1.0141 +- 0.0167   -0.9983
+(100,  3)    0.0850  -1.0525 +- 0.0123   -1.0455
+Figures: part1_fig1.png (vs N_resets), part1_fig2.png (vs N_resets*N_E/N_S)
