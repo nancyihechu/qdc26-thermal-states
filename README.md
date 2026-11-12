@@ -7,8 +7,8 @@ Based on arXiv:2605.26245. Private working repo, do not publish before the conte
 | Part | Exercise | Pts | Needs QPU | Status | Score |
 |---|---|---:|---|---|---:|
 | 1.2 | Statevector E/N_S, 4 (beta, N_E) runs | 10 | no | done 2026-11-12 | 10 |
-| 2.6 | init_environment, init_system | 5 | no | code ready | |
-| 2.7 | SE_Coupling, evolve_HSE/HX/HZ, one_Trot_step | 11.5 | no | code ready | |
+| 2.6 | init_environment, init_system | 5 | no | done 2026-11-12 | 5 |
+| 2.7 | SE_Coupling, evolve_HSE/HX/HZ, one_Trot_step | 11.5 | no | done 2026-11-12 | 11.5 |
 | 2.8A-G | compile_to_isa, box_and_build, samplex params, finalize, depth, training program | 8.5 | no | todo | |
 | 2.11 | get_vals, compute_observables | 5 | no | todo | |
 | 2.14 | 24-qubit E/N_S, cold + warm bath | 10 | yes | todo | |

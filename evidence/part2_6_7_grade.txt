@@ -1,0 +1,14 @@
+Part 2.6 and 2.7 grading, 2026-11-12, team Quantum_Tigers (no QPU; functions pasted verbatim from solutions/part1_and_2_6-2_7.py)
+tests/test_trotter.py: ALL PASSED (run immediately before grading)
+
+grade_lab_thermal_states_ex2_6(init_environment, init_system):
+Grading your answer. Please wait...
+
+Congratulations! 🎉 Your answer is correct.
+You scored 5.0 on this exercise.
+
+grade_lab_thermal_states_ex2_7(SE_Coupling, evolve_HSE, evolve_HX, evolve_HZ, one_Trot_step):
+Grading your answer. Please wait...
+
+Congratulations! 🎉 Your answer is correct.
+You scored 11.5 on this exercise.

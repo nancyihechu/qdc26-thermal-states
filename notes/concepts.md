@@ -73,4 +73,34 @@ To get e^{-i c P t} use theta = 2 c t.
   Negative sign: X on the bath qubit before and after rzz flips the sign (X Z X = -Z).
   Angle: 2 * alpha * f * dt/2.
 
-Verified: tests/test_trotter.py compares every piece against the exact matrix exponential.
+Verified: tests/test_trotter.py compares evolve_HSE (all six +-X/Y/Z cases) and evolve_HX against
+the exact matrix exponential. evolve_HZ, SE_Coupling, init_system and one_Trot_step are checked by
+the grader only (2.6: 5/5, 2.7: 11.5/11.5).
+
+### Why evolve_HSE needs basis changes
+- The hardware has one two-qubit rotation, rzz. It only "speaks Z": it adds a phase that depends on
+  whether the two qubits agree or disagree along the Z axis. So rzz can only make Z (x) Z couplings.
+- We need O_S (x) X_E, with O = X, Y or Z on the magnet and always X on the bath.
+- Trick: turn the qubit so the axis we need lines up with Z, use rzz, turn it back.
+  Like a tool that only works vertically: rotate the object, use the tool, rotate the object back.
+- Why that works: sandwiching a rotation as V^dagger . e^{-i theta P} . V gives e^{-i theta V^dagger P V}.
+  So "turn, rzz, turn back" is exactly an rzz about the turned axis.
+- The turns:
+  - Bath, always X: H before and after. H swaps the X and Z axes (H Z H = X).
+  - Magnet X: H before and after, same reason.
+  - Magnet Y: sdg then h before, h then s after. sdg turns the Y axis onto X, H turns X onto Z
+    (check: S H Z H S^dagger = S X S^dagger = Y). Undo in reverse order.
+  - Magnet Z: nothing, rzz already speaks Z.
+- Angle: theta = 2 * alpha * f * dt/2 = alpha * f * dt = 1.75 * 1.155 * 0.25 = 0.505 rad,
+  using f = 1/sqrt(T) = 1.155 (the flat envelope normalised over T).
+
+### Why X gates on the bath qubit flip the sign
+- An X gate is a bit flip: it swaps |0> and |1>. Z gives +1 for |0> and -1 for |1>.
+  Flip, measure Z, flip back, and you read the opposite answer: X Z X = -Z.
+- So X_E . rzz(theta) . X_E is an rzz where the bath's Z has turned into -Z, i.e. the coupling
+  O_S (x) X_E becomes -O_S (x) X_E. That is the "-" jump operator.
+- Putting the minus sign on the bath instead of the magnet gives the same result, because the minus
+  sign belongs to the whole product. Doing it on the bath keeps one recipe for X, Y and Z alike.
+- Mathematically X_E rzz(theta) X_E = rzz(-theta). The notebook uses X gates rather than a negative
+  angle; as far as I know IBM's fractional rzz only accepts angles between 0 and pi/2,
+  so keeping theta = +0.505 is hardware-safe. (Check backend.target before the panel.)
