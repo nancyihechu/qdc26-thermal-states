@@ -1,0 +1,55 @@
+Part 2.8 (A-G) and 2.11 grading, 2026-11-12, team Quantum_Tigers
+Backend: ibm_boston (connected, CONNECT_TO_QPU=True, RUN_QPU_SMALL=False). No job submitted; cells 96-100 not run.
+Tests: tests/test_part2_8_11.py ALL PASSED (22 checks), tests/test_trotter.py ALL PASSED.
+
+grade_lab_thermal_states_ex2_8a(compile_to_isa):
+Grading your answer. Please wait...
+
+Congratulations! 🎉 Your answer is correct.
+You scored 1.5 on this exercise.
+
+grade_lab_thermal_states_ex2_8b(box_and_build):
+Grading your answer. Please wait...
+
+Congratulations! 🎉 Your answer is correct.
+You scored 1.5 on this exercise.
+
+grade_lab_thermal_states_ex2_8c(samplex_parameter_values):
+Grading your answer. Please wait...
+
+Congratulations! 🎉 Your answer is correct.
+You scored 1.5 on this exercise.
+
+grade_lab_thermal_states_ex2_8e(finalize_templates):
+Grading your answer. Please wait...
+
+Congratulations! 🎉 Your answer is correct.
+You scored 1.5 on this exercise.
+
+grade_lab_thermal_states_ex2_8f(part2_two_qubit_depth):   [depth = 385]
+Grading your answer. Please wait...
+
+Congratulations, you have reached the ideal two-qubit circuit depth!
+You scored 1.0 on this exercise.
+
+grade_lab_thermal_states_ex2_8_concepts(part2p8_answers):   [q1=b, q2=c, q3=a, q4=d]
+Grading your answer. Please wait...
+
+Congratulations! 🎉 Your answer is correct.
+q1: Only `local_pauli` twirls the fractional (non-Clifford) RZZ gates; the other groups raise a BuildError.
+q2: The logical bit is b XOR f: flips undo the randomized measurement twirl. They are not post-selection.
+q3: optimization_level=0 keeps the hand-built Trotter structure (and its depth) instead of re-synthesizing it.
+q4: Restored barriers fence each reset window, so DD refocuses a bounded idle interval on the System qubits.
+You scored 0 on this exercise.
+
+grade_lab_thermal_states_ex2_8d_g(training_program, training_template, training_samplex, sampled):
+Grading your answer. Please wait...
+
+Congratulations! 🎉 Your answer is correct.
+You scored 1.5 on this exercise.
+
+grade_lab_thermal_states_ex2_11(get_vals, compute_observables):
+Grading your answer. Please wait...
+
+Congratulations! 🎉 Your answer is correct.
+You scored 5.0 on this exercise.

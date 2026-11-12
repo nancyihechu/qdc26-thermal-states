@@ -104,3 +104,68 @@ the grader only (2.6: 5/5, 2.7: 11.5/11.5).
 - Mathematically X_E rzz(theta) X_E = rzz(-theta). The notebook uses X gates rather than a negative
   angle; as far as I know IBM's fractional rzz only accepts angles between 0 and pi/2,
   so keeping theta = +0.505 is hardware-safe. (Check backend.target before the panel.)
+
+## 2.8 From circuit to hardware (compile, twirl, finalize)
+Pipeline: logical circuit -> compile_to_isa -> box_and_build -> finalize_templates -> QuantumProgram.
+- compile_to_isa: translate into ibm_boston's own gates (rx, rz, rzz, cz, x, measure, reset) and
+  place virtual qubit k on physical qubit layout[k]. optimization_level=0: do not "improve" the circuit,
+  because we built the Trotter layers by hand to be shallow, and a re-synthesis could change the depth.
+- Two-qubit depth of the 7-reset demo circuit: 385 layers of cz/rzz (grader: "ideal depth", 1/1).
+
+### Samplomatic twirling, in plain terms
+- Problem: real gates have small *systematic* errors (e.g. always over-rotating by the same tiny angle).
+  Systematic errors add up in the same direction every layer, like a slightly bent ruler used many
+  times. That is hard to predict and hard to mitigate.
+- Fix (Pauli twirling): before a gate layer, apply a random Pauli (I, X, Y or Z) to each active qubit,
+  and after it apply the "undo" Pauli, chosen so that the *ideal* circuit is unchanged. Every run uses
+  a different random choice, so the systematic error points a different way each time. Averaged over
+  runs it becomes plain random (Pauli) noise, which behaves predictably. Part 3's ZNE relies on that.
+- No extra gates: the random Paulis are merged into the single-qubit rz-rx-rz rotations that are already
+  there. Only the *angles* change from twirl to twirl.
+- Samplomatic splits this into two objects:
+  - template: the circuit with blank angle slots (2988 of them in our 24-qubit circuit). The hardware
+    compiles it once.
+  - samplex: the recipe that fills those slots with a fresh random twirl, plus our own inputs
+    (init[0..11] for the start bitstring, post_rot for the readout basis: 13 inputs), and records which
+    readout bits the twirl flipped.
+  Boxing (generate_boxing_pass_manager) is the step that marks which layers/measurements get twirled.
+- twirling_group = "local_pauli": rzz(0.505) is not a Clifford gate, so an arbitrary Pauli pushed through
+  it would not come out as a Pauli. The other groups refuse it (BuildError: "Non-Clifford and unbound
+  fractional entanglers are only supported for ... LOCAL_PAULI"; checked in tests/test_part2_8_11.py).
+- twirling_strategy = "active": only qubits that do something in a layer are twirled.
+- Measurement twirling: a random X just before readout flips the recorded bit. The samplex returns the
+  flip f, and the true bit is b XOR f. This turns readout bias (e.g. a 1 misread as 0 more often than
+  the reverse) into symmetric noise.
+- Our check: 20 random twirls of a test circuit, flips undone, give the same outcome probabilities as
+  the untwirled circuit to 7e-8 (float32 rounding).
+
+### finalize_templates (post-selection checks + dynamical decoupling)
+- xslow checks add an extra register meas_ps used for post-selection in Part 3 (not used in Part 2).
+- Barriers around each bath reset are restored, then ALAPScheduleAnalysis gives every gate an exact start
+  time (as late as possible), so the idle gaps are known.
+- PadDynamicalDecoupling fills idle gaps with X ... X. Two X's multiply to the identity, so the ideal
+  circuit is unchanged, but slow phase drift picked up in the first half is reversed in the second half
+  (like a spin echo). It skips qubits still in their fresh |0> state (skip_reset_qubits=True).
+- Twirling acts on gates and readout; DD acts on idle time. Different problems, both used.
+- Demo circuit: 2650 X pulses and 4903 delays added; DD leaves the unitary unchanged (exact-matrix test).
+
+## 2.11 From measured bits to energy, in plain terms
+H_S = sum_<ij> Z_i Z_j + g_x sum_i X_i + g_z sum_i Z_i, so E/N_S needs <Z_i>, <Z_i Z_j> and <X_i>.
+- A qubit can be read out in only one basis per shot, so every setting is run twice:
+  - Z basis (basis index 0, post_rot = 0): read the bits as they are.
+  - X basis (basis index 1, post_rot = pi/2): the circuit ends with rz(pi/2) then rx(pi/2) on every System
+    qubit. That pair turns the X axis onto the Z axis, so a normal Z readout now reports X
+    (checked numerically: the measured observable is exactly +X).
+- Bit -> number: bit 0 means +1, bit 1 means -1.
+  - <Z_i> = average over shots of (+-1) on qubit i.
+  - <Z_i Z_j> = average of the product: +1 when the two bits agree, -1 when they differ.
+    Same Z-basis shots, no extra run needed.
+  - <X_i> = the same "Z" recipe applied to the X-basis shots.
+- Before averaging, every bit is XOR-ed with its twirl flip (measurement_flips.meas). Without that, the
+  random readout X's would scramble the signs (tested: results change if flips are ignored).
+- get_vals returns one value per (initial bitstring, twirl). Bits are little-endian: qubit 0 is the
+  rightmost character of the Pauli label, e.g. zstring([0, 2], 4) = "IZIZ".
+- compute_observables: M_Z = mean <Z_i>, M_X = mean <X_i>,
+  E/N_S = (sum of the 17 bond values + 0.5 * sum <X_i> + 2.0 * sum <Z_i>) / 12.
+  Sanity check: all spins up (Z = +1, X = 0) gives (17 + 24)/12 = 3.42. Every term is at its maximum
+  (all bonds "unhappy", all spins against the field), so no Z bitstring can have higher energy.
