@@ -34,14 +34,20 @@ def m3_system_expectations(res, mask, mit, layout, NS, edge_indices):
     qubits = [int(q) for q in layout[:NS]]                             # bit i was measured on physical qubit layout[i]
     keep = np.ones(logical.shape[:4], dtype=bool) if mask is None else np.asarray(mask, dtype=bool)
 
-    def op(idxs):                                                      # M3 strings: rightmost char = bit 0
-        s = ["I"] * NS
-        for i in idxs:
-            s[NS - 1 - i] = "Z"
-        return "".join(s)
+    # M3 is applied to the MARGINAL counts of each observable (1 bit for Z_i, 2 bits for Z_iZ_j), not to the full
+    # 12/36-bit strings. Reason: M3 corrects inside the subspace of OBSERVED bitstrings. With 64 shots of a
+    # high-entropy state almost every shot is a different string, so the full-string correction has nowhere to move
+    # probability and does (almost) nothing (verified on the first 2.14 run). On a 1- or 2-bit marginal all 2 or 4
+    # outcomes are observed, the subspace is the full space and M3's inversion is exact.
+    def marg_counts(shots, idxs):
+        sub = shots[:, list(idxs)[::-1]].astype(np.uint8)                # M3 strings: rightmost char = first qubit
+        keys, counts = np.unique(sub, axis=0, return_counts=True)
+        return {"".join(map(str, k)): int(c) for k, c in zip(keys, counts)}
 
-    z_ops = [op([i]) for i in range(NS)]
-    zz_ops = [op(e) for e in edge_indices]
+    def corrected(shots, idxs):
+        quasi = mit.apply_correction(marg_counts(shots, idxs), [qubits[i] for i in idxs])
+        return float(quasi.expval("Z" * len(idxs)))
+
     ninit, ntw = logical.shape[:2]
     Z = np.zeros((NS, ninit, ntw)); ZZ = np.zeros((len(edge_indices), ninit, ntw)); X = np.zeros((NS, ninit, ntw))
     for ii in range(ninit):
@@ -49,16 +55,17 @@ def m3_system_expectations(res, mask, mit, layout, NS, edge_indices):
             for basis in (0, 1):
                 shots = logical[ii, tt, basis][keep[ii, tt, basis]]
                 if len(shots) == 0:
-                    vals = np.full(NS + len(edge_indices), np.nan)
-                else:
-                    keys, counts = np.unique(shots[:, ::-1].astype(np.uint8), axis=0, return_counts=True)
-                    cnt = {"".join(map(str, k)): int(c) for k, c in zip(keys, counts)}
-                    quasi = mit.apply_correction(cnt, qubits)
-                    vals = np.asarray(quasi.expval(z_ops + (zz_ops if basis == 0 else [])))
+                    if basis == 0:
+                        Z[:, ii, tt] = np.nan; ZZ[:, ii, tt] = np.nan
+                    else:
+                        X[:, ii, tt] = np.nan
+                    continue
+                single = [corrected(shots, [i]) for i in range(NS)]
                 if basis == 0:
-                    Z[:, ii, tt] = vals[:NS]; ZZ[:, ii, tt] = vals[NS:]
+                    Z[:, ii, tt] = single
+                    ZZ[:, ii, tt] = [corrected(shots, list(e)) for e in edge_indices]
                 else:
-                    X[:, ii, tt] = vals[:NS]
+                    X[:, ii, tt] = single
     return Z, ZZ, X
 
 
