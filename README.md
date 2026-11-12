@@ -1,0 +1,29 @@
+# QDC 2026 Track B: Preparing thermal states of frustrated quantum spin systems
+
+Based on arXiv:2605.26245. Private working repo, do not publish before the contest ends (Fri 13 Nov, 13:00).
+
+## Score tracker
+
+| Part | Exercise | Pts | Needs QPU | Status | Score |
+|---|---|---:|---|---|---:|
+| 1.2 | Statevector E/N_S, 4 (beta, N_E) runs | 10 | no | code ready | |
+| 2.6 | init_environment, init_system | 5 | no | code ready | |
+| 2.7 | SE_Coupling, evolve_HSE/HX/HZ, one_Trot_step | 11.5 | no | code ready | |
+| 2.8A-G | compile_to_isa, box_and_build, samplex params, finalize, depth, training program | 8.5 | no | todo | |
+| 2.11 | get_vals, compute_observables | 5 | no | todo | |
+| 2.14 | 24-qubit E/N_S, cold + warm bath | 10 | yes | todo | |
+| 3.4 | linear_zne, perform_zne | 10 | no | todo | |
+| 3.5-3.6 | ZNE E/N_S, cold + warm bath | 10 | yes | todo | |
+| 4.1 | (3,3) kagome_edge_set, SE_Coupling | 10 | no | todo | |
+| 4.2 | 67-qubit two-qubit depth | 5 | no | todo | |
+| 4.7 | 67-qubit ZNE E/N_S, cold bath | 15 | yes | todo | |
+| | **Total** | **100** | | | |
+
+Order of attack: all no-QPU exercises first (about 60 pts), then QPU runs.
+
+## Setup
+```
+source qdc2026-venv/bin/activate        # see upstream/INSTALL.md
+python tests/test_trotter.py            # should print ALL PASSED
+cd notebook && jupyter lab              # kernel: "QDC 2026"
+```

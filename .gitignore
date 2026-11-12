@@ -1,0 +1,12 @@
+.env
+*.env
+qiskit-ibm.json
+**/qiskit-ibm.json
+*apikey*
+*token*
+__pycache__/
+.ipynb_checkpoints/
+qdc2026-venv/
+.venv/
+.DS_Store
+upstream/
