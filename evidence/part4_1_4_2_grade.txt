@@ -1,0 +1,18 @@
+Part 4.1 and 4.2 grading, 2026-11-12, team Quantum_Tigers
+Backend ibm_boston connected read-only (CONNECT_TO_QPU=True, RUN_QPU_SMALL=False). No job submitted.
+Tests before grading: test_trotter, test_part2_8_11, test_part3_4_4_1 ALL PASSED.
+(3,3) layout: figure mapping (figures/large-scale_hardware-layout.png).
+
+grade_lab_thermal_states_ex4_1(kagome_edge_set, SE_Coupling):
+Grading your answer. Please wait...
+
+Congratulations! 🎉 Your answer is correct.
+You scored 10.0 on this exercise.
+
+Part 4.2 build: templates 1, two-qubit (cz/rzz) depth 385, resets 186, DD X pulses 8324, cregs ['meas', 'meas_ps']
+grade_lab_thermal_states_ex4_2(part4_two_qubit_depth, part2_two_qubit_depth):   [385, 385]
+Grading your answer. Please wait...
+
+Correct answer - observe that the depth is independent of the system size.
+Congratulations, you have reached the ideal two-qubit circuit depth!
+You scored 5.0 on this exercise.

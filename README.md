@@ -14,8 +14,8 @@ Based on arXiv:2605.26245. Private working repo, do not publish before the conte
 | 2.14 | 24-qubit E/N_S, cold + warm bath | 10 | yes | todo | |
 | 3.4 | linear_zne, perform_zne | 10 | no | done 2026-11-12 | 10 |
 | 3.5-3.6 | ZNE E/N_S, cold + warm bath | 10 | yes | todo | |
-| 4.1 | (3,3) kagome_edge_set, SE_Coupling | 10 | no | todo | |
-| 4.2 | 67-qubit two-qubit depth | 5 | no | todo | |
+| 4.1 | (3,3) kagome_edge_set, SE_Coupling | 10 | no | done 2026-11-12 | 10 |
+| 4.2 | 67-qubit two-qubit depth | 5 | no | done 2026-11-12 | 5 |
 | 4.7 | 67-qubit ZNE E/N_S, cold bath | 15 | yes | todo | |
 | | **Total** | **100** | | | |
 

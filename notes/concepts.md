@@ -178,6 +178,9 @@ H_S = sum_<ij> Z_i Z_j + g_x sum_i X_i + g_z sum_i Z_i, so E/N_S needs <Z_i>, <Z
 - We cannot switch the noise off, but we can turn it *up* on purpose. Each two-qubit gate is "folded"
   with probability p (replaced by gate, gate-inverse, gate: same ideal action, three times the noise),
   so the noise level becomes lambda = 1 + 2p. lambda = 1 is the circuit as it is.
+  In this repo (utils/gibbs_transpilation_utilities.py, CZReplacementPass): CZ -> CZ CZ CZ (CZ is its own
+  inverse), and rzz(t) -> rzz(t), X rzz(t) X, rzz(t). The middle block is rzz(-t), the inverse, built with
+  the same X trick as in 2.7 because negative rzz angles are not allowed on the hardware.
 - Measure the energy at three or more lambdas (e.g. p = 0, 0.25, 0.5 -> lambda = 1, 1.5, 2), fit a
   straight line E(lambda) = a + b*lambda, and read off the line at lambda = 0: the intercept a.
   Like measuring how a ruler's reading drifts as you heat it, then extrapolating back to "no heat".
@@ -211,3 +214,6 @@ H_S = sum_<ij> Z_i Z_j + g_x sum_i X_i + g_z sum_i Z_i, so E/N_S needs <Z_i>, <Z
 - Hardware: the same picture is placed on ibm_boston (figures/large-scale_hardware-layout.png).
   Checked against the real coupling map: every evolve_ZZ gate and every System-bath pair lands on a
   physical coupler, so no SWAPs are needed and the two-qubit depth should not grow with size.
+- Result (4.2): the 67-qubit, 7-reset circuit has two-qubit depth 385, exactly the same as the 24-qubit one.
+  Every triangle and bath coupling runs in parallel, so a bigger lattice means more gates per layer, not
+  more layers. The grader's comment: "observe that the depth is independent of the system size".
