@@ -217,3 +217,18 @@ H_S = sum_<ij> Z_i Z_j + g_x sum_i X_i + g_z sum_i Z_i, so E/N_S needs <Z_i>, <Z
 - Result (4.2): the 67-qubit, 7-reset circuit has two-qubit depth 385, exactly the same as the 24-qubit one.
   Every triangle and bath coupling runs in parallel, so a bigger lattice means more gates per layer, not
   more layers. The grader's comment: "observe that the depth is independent of the system size".
+
+## Part 2.14: the first real QPU energies
+
+- What we measured: E/N_S after 0, 1, 3 and 7 bath resets, for a hot bath (beta = 0.25) and a cold bath (beta = 100).
+  Each point averages 8 random circuit realizations x 5 random starting bitstrings x 10 twirls x 64 shots.
+- Reset 0 should be about 0 (random starting states). Each reset pumps energy out into the bath, so the energy
+  drops; the cold bath pulls it lower (-0.70 raw at 7 resets) than the hot one (-0.44).
+- Why we land above the noiseless reference (-0.99 for the cold bath): hardware noise acts like an extra hot
+  bath. Each gate error scrambles a little of the order we built up, and deeper circuits (more resets) collect more errors.
+  At 7 resets the noise roughly cancels the gain from the extra cooling, so the curve flattens.
+- Post-selection: the xslow checks flag shots where a qubit visibly misbehaved during the circuit; dropping them
+  (keeping 68-84% of shots) brings the energy closer to the reference. ZNE (Part 3) attacks the remaining gate noise.
+- Readout lesson: one qubit with bad readout (q28 here) shrinks every <Z> it touches towards 0, which looks exactly
+  like heating. ZNE cannot fix that, because it amplifies gate noise, not measurement noise. That is why we check
+  calibration right before every run.
