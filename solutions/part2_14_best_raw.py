@@ -1,23 +1,16 @@
 # By default, "best" results / energies are saved as the same. 
 # If you change your implementation and improve your results, please overwrite the "best" energy files. 
-# Team (2026-11-12): the improved implementation (Bonus note above) = POST-SELECTED energies,
-# energy_from_results(..., post_select=True) -- the Part 3 error-detection step -- of the better-quality 2.14 run.
-# "Better" is decided by DATA QUALITY, never by closeness to the reference: the rerun on the default layout is used
-# once it has landed and passes the reset-0 readout check; until then the first run (shifted layout, q28 fault) is used.
+# Team (2026-11-12): Part 2 is "without Error Mitigation" (cell 11), so the best file holds RAW energies
+# (energy_from_results with post_select=False, no M3), from the better-QUALITY run: the rerun on the default layout
+# if it passes the reset-0 readout check, otherwise the first run (shifted layout, q28 fault). Never chosen by
+# closeness to the reference. (An earlier version of this cell used post-selected energies: notes/decisions.md.)
 SHIFTED_LAYOUT_22 = [18,17,32,30,28,26,39,38,54,52,50,48] + [11,7,31,29,27,25,33,49,55,53,51,47]   # first 2.14 run
 RERUN_JOB_FILE = Path(f"./job_info/qdc26_small_gibbs_job_ids_{BACKEND_NAME}_rerun_default_layout.yaml")
 
 
-def energies_ps_on_layout(results, layout22):
-    """Post-selected E/NS. The PostSelector is rebuilt on the layout the jobs actually ran on."""
-    global hardware_layouts
-    current = hardware_layouts
-    hardware_layouts = lambda Lx_, Ly_: list(layout22) if (Lx_, Ly_) == (2, 2) else current(Lx_, Ly_)
-    try:
-        return energy_from_results(results, Lx, Ly, NS, edge_indices, nbits,
-                                   SMALL_BETAS, SMALL_RESETS, post_select=True)
-    finally:
-        hardware_layouts = current
+def energies_raw(results):
+    """Raw E/NS (no post-selection, no readout correction): the Part 2 definition."""
+    return energy_from_results(results, Lx, Ly, NS, edge_indices, nbits, SMALL_BETAS, SMALL_RESETS)
 
 
 def reset0_readout_ok(results, threshold=0.90):
@@ -38,13 +31,13 @@ if part2_rerun_results:
         pickle.dump(part2_rerun_results, f)
     print("rerun (default layout):")
 if part2_rerun_results and reset0_readout_ok(part2_rerun_results):
-    print("-> best = 2.14 RERUN (default layout), post-selected")
+    print("-> best = 2.14 RERUN (default layout), raw")
     part2_best_results = part2_rerun_results
-    part2_best_energies = energies_ps_on_layout(part2_rerun_results, hardware_layouts(2, 2))
+    part2_best_energies = energies_raw(part2_rerun_results)
 else:
-    print("-> best = FIRST 2.14 run (shifted layout), post-selected")
+    print("-> best = FIRST 2.14 run (shifted layout), raw")
     part2_best_results = part2_results
-    part2_best_energies = energies_ps_on_layout(part2_results, SHIFTED_LAYOUT_22)
+    part2_best_energies = energies_raw(part2_results)
 
 if part2_best_results:
     with open('submitted_results/part2_best_results.pkl', "wb") as f: 

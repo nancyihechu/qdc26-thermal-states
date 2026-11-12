@@ -11,7 +11,7 @@ Based on arXiv:2605.26245. Private working repo, do not publish before the conte
 | 2.7 | SE_Coupling, evolve_HSE/HX/HZ, one_Trot_step | 11.5 | no | done 2026-11-12 | 11.5 |
 | 2.8A-G | compile_to_isa, box_and_build, samplex params, finalize, depth, training program | 8.5 | no | done 2026-11-12 | 8.5 |
 | 2.11 | get_vals, compute_observables | 5 | no | done 2026-11-12 | 5 |
-| 2.14 | 24-qubit E/N_S, cold + warm bath | 10 | yes | 8.14 raw (first run); 8.73 post-selected via best cells; rerun pending | 8.73 |
+| 2.14 | 24-qubit E/N_S, cold + warm bath | 10 | yes | raw: 8.14 first run, 8.49 rerun; server keeps 8.73 (post-selected, DISCLOSURE PENDING) | 8.73 |
 | 3.4 | linear_zne, perform_zne | 10 | no | done 2026-11-12 | 10 |
 | 3.5-3.6 | ZNE E/N_S, cold + warm bath | 10 | yes | done 2026-11-12 (post-sel + ZNE, no M3) | 9.66 |
 | 4.1 | (3,3) kagome_edge_set, SE_Coupling | 10 | no | done 2026-11-12 | 10 |
