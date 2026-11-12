@@ -2,13 +2,15 @@
 # A Batch-mode variant of the notebook's submit_to_QPU (cell 96). The original stays unchanged.
 #
 # Same circuits, seeds, sweep and YAML format as submit_to_QPU, so retrieve_results() and the graders work
-# unchanged. Three differences:
-#   1. It builds ALL programs first, then submits them back to back inside one Batch. Building between
-#      submissions (as the original does) leaves gaps in which the batch could go idle and time out.
+# unchanged. Differences:
+#   1. Programs are built BEFORE the Batch is opened (Batch() creates its server-side session immediately,
+#      and an idle batch can time out), then submitted back to back.
 #   2. Every job ID is written immediately: one row in evidence/job_log.csv and a rewrite of the YAML file
 #      after each submission (the original writes the YAML only at the very end, so a crash loses all IDs).
 #   3. It refuses to overwrite an existing JOB_FILE, so saved IDs are never lost and nothing is resubmitted
 #      by accident (retrieve finished jobs instead).
+#   4. Several experiments can share one Batch: build each with build_QPU_programs, then pass them all to
+#      submit_programs_in_batch (used for the Part 2.14 rerun + Part 3, which must share layout and timing).
 import csv
 import datetime
 import gc
@@ -16,27 +18,20 @@ import gc
 import yaml
 
 
-def submit_to_QPU_batch(RUN_QPU, JOB_FILE, Lx, Ly, NS, BETAS, RESETS, BASE_SEED, N_RANDOMIZATIONS, N_SHOTS,
-                        N_INIT, N_TWIRLS, NOISE_AMP=None, ALPHA=alpha, NTROT=nTrot, T_TOT=t_tot, GX=gx, GZ=gz,
-                        LOG_FILE="../evidence/job_log.csv", PART="2.14"):
+def build_QPU_programs(JOB_FILE, Lx, Ly, NS, BETAS, RESETS, BASE_SEED, N_RANDOMIZATIONS, N_SHOTS, N_INIT,
+                       N_TWIRLS, NOISE_AMP=None, ALPHA=alpha, NTROT=nTrot, T_TOT=t_tot, GX=gx, GZ=gz,
+                       PART="2.14"):
+    """Build (locally, no QPU) one QuantumProgram per (beta, N_resets, randomization). Returns an 'experiment'."""
+    from qiskit_ibm_runtime.quantum_program import QuantumProgram
+
     if not isinstance(BETAS, (list, tuple)):
         BETAS = [BETAS]
     if not isinstance(RESETS, (list, tuple)):
         RESETS = [RESETS]
-    if not RUN_QPU:
-        print("RUN_QPU is False -> not submitting.")
-        return None
-    if backend is None:
-        raise RuntimeError("Set CONNECT_TO_QPU=True and run the connect cell first.")
     if JOB_FILE.exists():
         raise FileExistsError(f"{JOB_FILE} already exists: retrieve those jobs instead of resubmitting.")
-
-    from qiskit_ibm_runtime import Batch, Executor
-    from qiskit_ibm_runtime.quantum_program import QuantumProgram
-
     noise = [0.0] if NOISE_AMP is None else list(NOISE_AMP)
 
-    # ---- 1. build every program locally (no QPU) -----------------------------------------------------
     todo, job_ids = [], {}
     for beta in BETAS:
         for nreset in RESETS:
@@ -60,29 +55,54 @@ def submit_to_QPU_batch(RUN_QPU, JOB_FILE, Lx, Ly, NS, BETAS, RESETS, BASE_SEED,
                         shape=(N_INIT, N_TWIRLS, 2),          # (init, twirl, basis Z/X)
                     )
                 todo.append((key, beta, nreset, randomization, instance_seed, program))
-            print(f"built {key}: {N_RANDOMIZATIONS} programs")
+            print(f"[{PART}] built {key}: {N_RANDOMIZATIONS} programs, noise {noise}")
     executions = sum(sum(int(np.prod(it.shape)) for it in p.items) * p.shots for *_, p in todo)
-    print(f"\n{len(todo)} jobs, {executions:,} executions, "
+    print(f"[{PART}] {len(todo)} jobs, {executions:,} executions, "
           f"quick-formula estimate {len(todo) * 2 + 0.00035 * executions:.0f} s QPU")
+    return dict(todo=todo, job_ids=job_ids, JOB_FILE=JOB_FILE, PART=PART, noise=noise)
 
-    # ---- 2. submit back to back in one Batch, logging every ID as it goes out ------------------------
-    with Batch(backend=backend) as batch:
-        print("batch id:", batch.session_id)
-        executor = Executor(mode=batch)
-        for n, (key, beta, nreset, randomization, seed, program) in enumerate(todo):
+
+def submit_programs_in_batch(batch, experiments, LOG_FILE="../evidence/job_log.csv"):
+    """Submit already-built experiments back to back in an open Batch, logging each job ID as it goes out."""
+    from qiskit_ibm_runtime import Executor
+
+    executor = Executor(mode=batch)
+    total = sum(len(e["todo"]) for e in experiments)
+    n = 0
+    for exp in experiments:
+        for key, beta, nreset, randomization, seed, program in exp["todo"]:
             job = executor.run(program)
             jid = job.job_id()
-            job_ids[key]["job_ids"][f"random_{randomization}"] = jid
+            n += 1
+            exp["job_ids"][key]["job_ids"][f"random_{randomization}"] = jid
             with open(LOG_FILE, "a", newline="") as f:
-                csv.writer(f).writerow([datetime.datetime.now().isoformat(timespec="seconds"), PART, beta, nreset,
-                                        backend.name, jid, "", sum(int(np.prod(it.shape)) for it in program.items) * program.shots,
-                                        f"batch={batch.session_id}; random_{randomization}; seed={seed}; noise={noise}"])
-            with JOB_FILE.open("w") as f:
-                yaml.safe_dump(job_ids, f, sort_keys=False)
-            print(f"  [{n + 1}/{len(todo)}] {key} random_{randomization}: {jid}")
-        batch_id = batch.session_id
-    # leaving the with-block closes the batch to NEW jobs; the submitted jobs still run.
-    del todo
+                csv.writer(f).writerow([datetime.datetime.now().isoformat(timespec="seconds"), exp["PART"], beta,
+                                        nreset, backend.name, jid, "",
+                                        sum(int(np.prod(it.shape)) for it in program.items) * program.shots,
+                                        f"batch={batch.session_id}; random_{randomization}; seed={seed}; "
+                                        f"noise={exp['noise']}; layout={hardware_layouts(Lx, Ly)[:3]}..."])
+            with exp["JOB_FILE"].open("w") as f:
+                yaml.safe_dump(exp["job_ids"], f, sort_keys=False)
+            print(f"  [{n}/{total}] {exp['PART']} {key} random_{randomization}: {jid}")
+        print(f"Saved {exp['PART']} job IDs to {exp['JOB_FILE']} and {LOG_FILE}")
+        exp["todo"] = []                       # free the programs
     gc.collect()
-    print("\nSaved job IDs to", JOB_FILE, "and", LOG_FILE)
-    return batch_id
+
+
+def submit_to_QPU_batch(RUN_QPU, JOB_FILE, Lx, Ly, NS, BETAS, RESETS, BASE_SEED, N_RANDOMIZATIONS, N_SHOTS,
+                        N_INIT, N_TWIRLS, NOISE_AMP=None, ALPHA=alpha, NTROT=nTrot, T_TOT=t_tot, GX=gx, GZ=gz,
+                        LOG_FILE="../evidence/job_log.csv", PART="2.14"):
+    """One experiment in its own Batch (used for the first Part 2.14 run)."""
+    if not RUN_QPU:
+        print("RUN_QPU is False -> not submitting.")
+        return None
+    if backend is None:
+        raise RuntimeError("Set CONNECT_TO_QPU=True and run the connect cell first.")
+    from qiskit_ibm_runtime import Batch
+
+    exp = build_QPU_programs(JOB_FILE, Lx, Ly, NS, BETAS, RESETS, BASE_SEED, N_RANDOMIZATIONS, N_SHOTS,
+                             N_INIT, N_TWIRLS, NOISE_AMP, ALPHA, NTROT, T_TOT, GX, GZ, PART)
+    with Batch(backend=backend) as batch:      # leaving the block closes the batch to NEW jobs only
+        print("batch id:", batch.session_id)
+        submit_programs_in_batch(batch, [exp], LOG_FILE)
+        return batch.session_id
