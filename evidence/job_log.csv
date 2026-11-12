@@ -1,1 +1,2 @@
 datetime,part,beta,n_resets,backend,job_id,usage_s,shots,notes
+2026-11-12T14:00:48,pilot (2.14 point),100.0,7,ibm_boston,dbr1lrvv5hds73dgu04g,4,6400,"pilot; mode=batch; seed=842; layout (2,2) shifted; est 4.0 s; DONE; queued 5m10s, running 2m48s wall"
