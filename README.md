@@ -19,6 +19,16 @@ Based on arXiv:2605.26245. Private working repo, do not publish before the conte
 | 4.7 | 67-qubit ZNE E/N_S, cold bath | 15 | yes | done 2026-11-12: post-sel + M3 + ZNE (pre-registered), ZNE -0.829 +/- 0.015 vs QMC -1.4 | 10.11 |
 | | **Total** | **100** | | | **93.64** |
 
+## QPU usage (final)
+
+All jobs on ibm_boston; every job ID and its billed usage is in `evidence/job_log.csv` (155 rows).
+
+| Block | QPU s |
+|---|---:|
+| Total, all jobs (pilot, 2.14 first run, 2.14 rerun + Part 3, 4.7, M3 calibrations) | **766 s (12.8 min)** |
+
+Above the organizers' ~10 min guide, well under the 30 min priority threshold. No second submission was made.
+
 Order of attack: all no-QPU exercises first (about 60 pts), then QPU runs.
 
 ## Setup
