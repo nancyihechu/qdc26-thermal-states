@@ -232,3 +232,24 @@ H_S = sum_<ij> Z_i Z_j + g_x sum_i X_i + g_z sum_i Z_i, so E/N_S needs <Z_i>, <Z
 - Readout lesson: one qubit with bad readout (q28 here) shrinks every <Z> it touches towards 0, which looks exactly
   like heating. ZNE cannot fix that, because it amplifies gate noise, not measurement noise. That is why we check
   calibration right before every run.
+
+## M3 readout correction (Parts 3 and 4.7)
+
+- Every qubit misreads now and then: a 1 reported as 0 or the reverse, with probability p. Because we twirl
+  the measurements, the error is symmetric, so it simply shrinks every <Z_i> by a factor (1 - 2p).
+- M3 measures p for each qubit in a short calibration job (prepare known bitstrings, see what comes out) and
+  undoes the shrink.
+- Why we apply it to 1- and 2-bit "marginal" counts instead of whole bitstrings: M3 only works inside the set of
+  bitstrings it actually saw. With 64 shots of a jumbled 12- or 36-bit state, almost every shot is a different
+  string, so whole-string M3 has nothing to work with. For a single bit (2 outcomes) or a bond (4 outcomes), every
+  outcome is seen and the correction is exact.
+- Order: post-selection first (throw away flagged shots), then M3 (fix readout on the kept shots), then ZNE.
+  ZNE cannot fix readout, because the measurement is not folded.
+
+## What 4.7 showed (67 qubits)
+
+- Post-selection kept only 17-28% of shots (vs ~80% at 24 qubits): with 3x more qubits and couplers, it is much
+  more likely that at least one check fires in a shot. That is the price of scale for error detection.
+- ZNE moved the energy from -0.69 to -0.83. The QMC reference is -1.4. That gap includes both hardware noise that
+  folding does not amplify and the algorithm's own fixed-point error (which we could measure at 24 qubits but
+  cannot here). The notebook warns that a large disagreement is expected at this size.
