@@ -13,11 +13,11 @@ Based on arXiv:2605.26245. Private working repo, do not publish before the conte
 | 2.11 | get_vals, compute_observables | 5 | no | done 2026-11-12 | 5 |
 | 2.14 | 24-qubit E/N_S, cold + warm bath | 10 | yes | raw: 8.14 first run, 8.49 rerun; server keeps 8.73 (post-selected, DISCLOSURE PENDING) | 8.73 |
 | 3.4 | linear_zne, perform_zne | 10 | no | done 2026-11-12 | 10 |
-| 3.5-3.6 | ZNE E/N_S, cold + warm bath | 10 | yes | done 2026-11-12 (post-sel + ZNE, no M3) | 9.66 |
+| 3.5-3.6 | ZNE E/N_S, cold + warm bath | 10 | yes | done 2026-11-12: post-sel + M3 + ZNE (pre-registered) 4.82 + 4.98; without M3 4.71 + 4.95 | 9.80 |
 | 4.1 | (3,3) kagome_edge_set, SE_Coupling | 10 | no | done 2026-11-12 | 10 |
 | 4.2 | 67-qubit two-qubit depth | 5 | no | done 2026-11-12 | 5 |
 | 4.7 | 67-qubit ZNE E/N_S, cold bath | 15 | yes | todo | |
-| | **Total** | **100** | | | **83.39** |
+| | **Total** | **100** | | | **83.53** |
 
 Order of attack: all no-QPU exercises first (about 60 pts), then QPU runs.
 
